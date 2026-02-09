@@ -132,10 +132,21 @@ while listening:
     for operand in operands:
         result *= operand
 
+    statusCode = 200
+    statusMessage = "OK"
+
     # Create JSON response
-    queryOperation = queryOperation[1:]
-    response = { "operation": queryOperation, "operands": operands, "result": result }
-    jsonResponse = json.dumps(response) # W3 Schools
+    queryOperation = queryOperation[1:] # Remove the / from product
+
+    # Make sure there's no errors regarding infinity with JSON
+    if result == float('inf'):
+        response = { "operation": queryOperation, "operands": operands, "result": "inf" }
+    elif result == float('-inf'):
+        response = { "operation": queryOperation, "operands": operands, "result": "-inf" }
+    else:
+        response = { "operation": queryOperation, "operands": operands, "result": result }
+
+    jsonResponse = json.dumps(response)
 
     sendResponse(connectionSocket, "HTTP/1.0", statusCode, statusMessage, jsonResponse)
     closeAndExit()
